@@ -1,0 +1,410 @@
+[
+  {
+    "index": 0,
+    "lat": 32.82460276708324,
+    "lng": 34.98970115280904,
+    "heading": 291.2396296724653,
+    "filename": "frame_000.jpg",
+    "valid": true
+  },
+  {
+    "index": 1,
+    "lat": 32.82464106814255,
+    "lng": 34.989583885149706,
+    "heading": 291.2396380097128,
+    "filename": "frame_001.jpg",
+    "valid": true
+  },
+  {
+    "index": 2,
+    "lat": 32.824679369201846,
+    "lng": 34.98946661749038,
+    "heading": 291.2396463574831,
+    "filename": "frame_002.jpg",
+    "valid": true
+  },
+  {
+    "index": 3,
+    "lat": 32.82471767026115,
+    "lng": 34.989349349831045,
+    "heading": 291.2396546984078,
+    "filename": "frame_003.jpg",
+    "valid": true
+  },
+  {
+    "index": 4,
+    "lat": 32.82475597132045,
+    "lng": 34.98923208217171,
+    "heading": 291.2396630437327,
+    "filename": "frame_004.jpg",
+    "valid": true
+  },
+  {
+    "index": 5,
+    "lat": 32.824794272379755,
+    "lng": 34.989114814512384,
+    "heading": 291.2396713770887,
+    "filename": "frame_005.jpg",
+    "valid": true
+  },
+  {
+    "index": 6,
+    "lat": 32.82483257343905,
+    "lng": 34.98899754685305,
+    "heading": 291.23967972726314,
+    "filename": "frame_006.jpg",
+    "valid": true
+  },
+  {
+    "index": 7,
+    "lat": 32.82487087449836,
+    "lng": 34.98888027919372,
+    "heading": 291.23968807028825,
+    "filename": "frame_007.jpg",
+    "valid": true
+  },
+  {
+    "index": 8,
+    "lat": 32.824909175557664,
+    "lng": 34.98876301153439,
+    "heading": 291.2396964080743,
+    "filename": "frame_008.jpg",
+    "valid": true
+  },
+  {
+    "index": 9,
+    "lat": 32.82494747661696,
+    "lng": 34.988645743875054,
+    "heading": 291.2397047582934,
+    "filename": "frame_009.jpg",
+    "valid": true
+  },
+  {
+    "index": 10,
+    "lat": 32.82498577767627,
+    "lng": 34.98852847621573,
+    "heading": 291.2397130885107,
+    "filename": "frame_010.jpg",
+    "valid": true
+  },
+  {
+    "index": 11,
+    "lat": 32.82502407873557,
+    "lng": 34.98841120855639,
+    "heading": 291.2397214424071,
+    "filename": "frame_011.jpg",
+    "valid": true
+  },
+  {
+    "index": 12,
+    "lat": 32.82506237979487,
+    "lng": 34.98829394089706,
+    "heading": 291.23972978463803,
+    "filename": "frame_012.jpg",
+    "valid": true
+  },
+  {
+    "index": 13,
+    "lat": 32.82510068085418,
+    "lng": 34.98817667323773,
+    "heading": 291.23973812293286,
+    "filename": "frame_013.jpg",
+    "valid": true
+  },
+  {
+    "index": 14,
+    "lat": 32.825138981913476,
+    "lng": 34.9880594055784,
+    "heading": 291.23974646723457,
+    "filename": "frame_014.jpg",
+    "valid": true
+  },
+  {
+    "index": 15,
+    "lat": 32.82517728297278,
+    "lng": 34.98794213791906,
+    "heading": 291.2397548095102,
+    "filename": "frame_015.jpg",
+    "valid": true
+  },
+  {
+    "index": 16,
+    "lat": 32.82521558403208,
+    "lng": 34.987824870259736,
+    "heading": 291.239763154276,
+    "filename": "frame_016.jpg",
+    "valid": true
+  },
+  {
+    "index": 17,
+    "lat": 32.825253885091385,
+    "lng": 34.9877076026004,
+    "heading": 291.2397714938026,
+    "filename": "frame_017.jpg",
+    "valid": true
+  },
+  {
+    "index": 18,
+    "lat": 32.82529218615068,
+    "lng": 34.98759033494107,
+    "heading": 291.2397798393361,
+    "filename": "frame_018.jpg",
+    "valid": true
+  },
+  {
+    "index": 19,
+    "lat": 32.82533048720999,
+    "lng": 34.98747306728174,
+    "heading": 291.23978818093343,
+    "filename": "frame_019.jpg",
+    "valid": true
+  },
+  {
+    "index": 20,
+    "lat": 32.825368788269294,
+    "lng": 34.98735579962241,
+    "heading": 291.23979652489015,
+    "filename": "frame_020.jpg",
+    "valid": true
+  },
+  {
+    "index": 21,
+    "lat": 32.82540708932859,
+    "lng": 34.98723853196308,
+    "heading": 291.23980486491075,
+    "filename": "frame_021.jpg",
+    "valid": true
+  },
+  {
+    "index": 22,
+    "lat": 32.8254453903879,
+    "lng": 34.987121264303745,
+    "heading": 291.23981320451185,
+    "filename": "frame_022.jpg",
+    "valid": true
+  },
+  {
+    "index": 23,
+    "lat": 32.8254836914472,
+    "lng": 34.98700399664441,
+    "heading": 291.23982155493957,
+    "filename": "frame_023.jpg",
+    "valid": true
+  },
+  {
+    "index": 24,
+    "lat": 32.8255219925065,
+    "lng": 34.986886728985084,
+    "heading": 291.23982989179166,
+    "filename": "frame_024.jpg",
+    "valid": true
+  },
+  {
+    "index": 25,
+    "lat": 32.8255602935658,
+    "lng": 34.98676946132575,
+    "heading": 291.23983824268345,
+    "filename": "frame_025.jpg",
+    "valid": true
+  },
+  {
+    "index": 26,
+    "lat": 32.825598594625106,
+    "lng": 34.986652193666416,
+    "heading": 291.2398465786967,
+    "filename": "frame_026.jpg",
+    "valid": true
+  },
+  {
+    "index": 27,
+    "lat": 32.82563689568441,
+    "lng": 34.98653492600709,
+    "heading": 291.23985492201973,
+    "filename": "frame_027.jpg",
+    "valid": true
+  },
+  {
+    "index": 28,
+    "lat": 32.82567519674371,
+    "lng": 34.986417658347754,
+    "heading": 291.2398632697431,
+    "filename": "frame_028.jpg",
+    "valid": true
+  },
+  {
+    "index": 29,
+    "lat": 32.825713497803015,
+    "lng": 34.98630039068842,
+    "heading": 291.23987161062075,
+    "filename": "frame_029.jpg",
+    "valid": true
+  },
+  {
+    "index": 30,
+    "lat": 32.82575179886231,
+    "lng": 34.98618312302909,
+    "heading": 291.2398799507754,
+    "filename": "frame_030.jpg",
+    "valid": true
+  },
+  {
+    "index": 31,
+    "lat": 32.82579009992162,
+    "lng": 34.98606585536976,
+    "heading": 291.2398882981091,
+    "filename": "frame_031.jpg",
+    "valid": true
+  },
+  {
+    "index": 32,
+    "lat": 32.825828400980924,
+    "lng": 34.98594858771043,
+    "heading": 291.23989663508036,
+    "filename": "frame_032.jpg",
+    "valid": true
+  },
+  {
+    "index": 33,
+    "lat": 32.82586670204022,
+    "lng": 34.9858313200511,
+    "heading": 291.2399049828782,
+    "filename": "frame_033.jpg",
+    "valid": true
+  },
+  {
+    "index": 34,
+    "lat": 32.82590500309953,
+    "lng": 34.985714052391764,
+    "heading": 291.23991332222374,
+    "filename": "frame_034.jpg",
+    "valid": true
+  },
+  {
+    "index": 35,
+    "lat": 32.82594330415883,
+    "lng": 34.98559678473244,
+    "heading": 291.23992166887916,
+    "filename": "frame_035.jpg",
+    "valid": true
+  },
+  {
+    "index": 36,
+    "lat": 32.82598160521813,
+    "lng": 34.9854795170731,
+    "heading": 291.23993000708225,
+    "filename": "frame_036.jpg",
+    "valid": true
+  },
+  {
+    "index": 37,
+    "lat": 32.82601990627743,
+    "lng": 34.98536224941377,
+    "heading": 291.2399383561119,
+    "filename": "frame_037.jpg",
+    "valid": true
+  },
+  {
+    "index": 38,
+    "lat": 32.826058207336736,
+    "lng": 34.98524498175444,
+    "heading": 291.23994670120544,
+    "filename": "frame_038.jpg",
+    "valid": true
+  },
+  {
+    "index": 39,
+    "lat": 32.82609650839604,
+    "lng": 34.98512771409511,
+    "heading": 291.2399550330269,
+    "filename": "frame_039.jpg",
+    "valid": true
+  },
+  {
+    "index": 40,
+    "lat": 32.82613480945534,
+    "lng": 34.98501044643577,
+    "heading": 291.23996338370785,
+    "filename": "frame_040.jpg",
+    "valid": true
+  },
+  {
+    "index": 41,
+    "lat": 32.826173110514645,
+    "lng": 34.984893178776446,
+    "heading": 291.23997172402636,
+    "filename": "frame_041.jpg",
+    "valid": true
+  },
+  {
+    "index": 42,
+    "lat": 32.826211411573944,
+    "lng": 34.98477591111711,
+    "heading": 291.23998007195826,
+    "filename": "frame_042.jpg",
+    "valid": true
+  },
+  {
+    "index": 43,
+    "lat": 32.82624971263325,
+    "lng": 34.98465864345778,
+    "heading": 291.2399884114379,
+    "filename": "frame_043.jpg",
+    "valid": true
+  },
+  {
+    "index": 44,
+    "lat": 32.826288013692555,
+    "lng": 34.98454137579845,
+    "heading": 291.2399967534076,
+    "filename": "frame_044.jpg",
+    "valid": true
+  },
+  {
+    "index": 45,
+    "lat": 32.82632631475185,
+    "lng": 34.984424108139116,
+    "heading": 291.2400051025565,
+    "filename": "frame_045.jpg",
+    "valid": true
+  },
+  {
+    "index": 46,
+    "lat": 32.82636461581116,
+    "lng": 34.98430684047979,
+    "heading": 291.2400134397363,
+    "filename": "frame_046.jpg",
+    "valid": true
+  },
+  {
+    "index": 47,
+    "lat": 32.82640291687046,
+    "lng": 34.984189572820455,
+    "heading": 291.2400217845295,
+    "filename": "frame_047.jpg",
+    "valid": true
+  },
+  {
+    "index": 48,
+    "lat": 32.82644121792976,
+    "lng": 34.98407230516112,
+    "heading": 291.24003012408366,
+    "filename": "frame_048.jpg",
+    "valid": true
+  },
+  {
+    "index": 49,
+    "lat": 32.82647951898906,
+    "lng": 34.983955037501794,
+    "heading": 291.24003847576734,
+    "filename": "frame_049.jpg",
+    "valid": true
+  },
+  {
+    "index": 50,
+    "lat": 32.826517820048366,
+    "lng": 34.98383776984246,
+    "heading": 291.24003847576734,
+    "filename": "frame_050.jpg",
+    "valid": true
+  }
+]
