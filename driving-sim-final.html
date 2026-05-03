@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>נהיגה חכמה — רחוב תל אביב, בת גלים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080b0f;
+    --dark: #0f1318;
+    --card: #161b22;
+    --border: #21262d;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --white: #e6edf3;
+    --muted: #7d8590;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; background:var(--black); color:var(--white); font-family:'Heebo',sans-serif; overflow:hidden; }
+  #app { display:flex; flex-direction:column; height:100vh; }
+
+  #header { display:flex; align-items:center; justify-content:space-between; padding:8px 16px; background:var(--dark); border-bottom:1px solid var(--border); z-index:200; flex-shrink:0; gap:12px; }
+  .logo { font-family:'Orbitron',monospace; font-size:13px; font-weight:900; color:var(--accent); letter-spacing:2px; white-space:nowrap; }
+  .stats-row { display:flex; gap:12px; align-items:center; flex:1; justify-content:center; }
+  .stat-chip { display:flex; align-items:center; gap:5px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:4px 12px; font-size:12px; color:var(--muted); }
+  .stat-chip .val { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; color:var(--white); }
+  .stat-chip .val.green { color:var(--green); }
+  .stat-chip .val.blue  { color:var(--accent); }
+  .mode-pills { display:flex; gap:4px; }
+  .pill { padding:4px 12px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:'Heebo',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+  .pill.on { background:var(--accent); color:var(--black); border-color:var(--accent); }
+
+  /* STREET VIEW AREA */
+  #sv-wrap { flex:1; position:relative; overflow:hidden; background:#000; }
+
+  /* Two image layers for crossfade */
+  .img-layer {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:opacity 0.3s ease;
+  }
+  #img-front { z-index:2; opacity:1; }
+  #img-back  { z-index:1; opacity:1; }
+
+  /* Loading spinner overlay */
+  #loading-overlay {
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.7);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    flex-direction:column;
+    gap:12px;
+  }
+  .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #loading-overlay p { color:var(--muted); font-size:13px; }
+
+  #hud-tl { position:absolute; top:12px; left:12px; display:flex; flex-direction:column; gap:8px; z-index:100; pointer-events:none; }
+  #hud-tr { position:absolute; top:12px; right:12px; z-index:100; pointer-events:none; }
+
+  #traffic-light { background:#111; border:2px solid #333; border-radius:10px; padding:8px; display:none; flex-direction:column; gap:6px; align-items:center; box-shadow:0 4px 20px rgba(0,0,0,0.6); }
+  .tl-bulb { width:28px; height:28px; border-radius:50%; background:#2a2a2a; transition:background 0.3s, box-shadow 0.3s; }
+  .tl-bulb.r-on { background:#ff2d55; box-shadow:0 0 12px #ff2d55; }
+  .tl-bulb.y-on { background:#ffd60a; box-shadow:0 0 12px #ffd60a; }
+  .tl-bulb.g-on { background:#30d158; box-shadow:0 0 12px #30d158; }
+
+  .sign-badge { background:rgba(10,12,16,0.85); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:13px; font-weight:700; backdrop-filter:blur(8px); animation:slideRight 0.3s ease; pointer-events:none; }
+  @keyframes slideRight { from { transform:translateX(-16px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+  #progress-wrap { position:absolute; bottom:155px; left:12px; right:12px; z-index:100; pointer-events:none; }
+  .prog-label { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:4px; }
+  .prog-track { height:3px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden; }
+  .prog-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--green)); border-radius:2px; transition:width 0.3s ease; width:0%; }
+
+  #modal-bg { position:absolute; inset:0; background:rgba(0,0,0,0.65); display:none; align-items:center; justify-content:center; z-index:300; backdrop-filter:blur(4px); }
+  #modal { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px 24px; max-width:320px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.8); animation:popIn 0.25s ease; }
+  @keyframes popIn { from { transform:scale(0.85); opacity:0; } to { transform:scale(1); opacity:1; } }
+  #modal.type-error { border-color:var(--red); }
+  #modal.type-warn  { border-color:var(--yellow); }
+  #modal.type-ok    { border-color:var(--green); }
+  #modal.type-start { border-color:var(--accent); }
+  #modal-icon  { font-size:52px; margin-bottom:12px; }
+  #modal-title { font-size:20px; font-weight:900; margin-bottom:8px; }
+  #modal-body  { font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:20px; }
+  #modal-btn { padding:10px 32px; border-radius:24px; border:none; font-family:'Heebo',sans-serif; font-weight:900; font-size:16px; cursor:pointer; }
+  #modal-btn.blue  { background:var(--accent); color:var(--black); }
+  #modal-btn.green { background:var(--green);  color:var(--black); }
+  #modal-btn.red   { background:var(--red);    color:var(--white); }
+
+  #controls { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--dark); border-top:1px solid var(--border); flex-shrink:0; }
+  #btn-brake { width:90px; height:70px; border-radius:14px; border:2px solid var(--red); background:rgba(248,81,73,0.08); color:var(--red); font-family:'Heebo',sans-serif; font-size:15px; font-weight:900; cursor:pointer; transition:all 0.1s; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; user-select:none; touch-action:manipulation; flex-shrink:0; }
+  #btn-brake.on { background:var(--red); color:var(--white); box-shadow:0 0 24px rgba(248,81,73,0.5); }
+
+  #throttle-area { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  #throttle-label { font-size:11px; color:var(--muted); letter-spacing:1px; }
+  #throttle-track { width:100%; height:44px; background:rgba(88,166,255,0.06); border:2px solid var(--accent); border-radius:22px; position:relative; cursor:pointer; touch-action:none; overflow:hidden; }
+  #throttle-fill { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,rgba(88,166,255,0.3),rgba(88,166,255,0.7)); border-radius:22px; width:0%; }
+  #throttle-thumb { position:absolute; top:50%; transform:translate(-50%,-50%); width:36px; height:36px; background:var(--accent); border-radius:50%; box-shadow:0 0 12px rgba(88,166,255,0.6); left:4%; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  #throttle-pct { font-family:'Orbitron',monospace; font-size:11px; color:var(--accent); }
+
+  .speedo { display:flex; flex-direction:column; align-items:center; min-width:64px; flex-shrink:0; }
+  .speedo-val { font-family:'Orbitron',monospace; font-size:30px; font-weight:900; color:var(--accent); line-height:1; transition:color 0.3s; }
+  .speedo-val.warn   { color:var(--yellow); }
+  .speedo-val.danger { color:var(--red); }
+  .speedo-unit { font-size:10px; color:var(--muted); letter-spacing:1px; margin-top:2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="logo">DRIVE SIM</div>
+    <div class="stats-row">
+      <div class="stat-chip">⚡ <span class="val blue" id="s-speed">0</span> <span>קמ"ש</span></div>
+      <div class="stat-chip">❌ <span class="val" id="s-mistakes">0</span><span>/3</span></div>
+      <div class="stat-chip">⭐ <span class="val green" id="s-score">100</span></div>
+    </div>
+    <div class="mode-pills">
+      <button class="pill on" id="pill-practice" onclick="setMode('practice')">תרגול</button>
+      <button class="pill"    id="pill-test"     onclick="setMode('test')">טסט</button>
+    </div>
+  </div>
+
+  <div id="sv-wrap">
+    <img id="img-back"  class="img-layer" src="" alt="">
+    <img id="img-front" class="img-layer" src="" alt="">
+
+    <div id="loading-overlay">
+      <div class="spinner"></div>
+      <p id="loading-text">טוען תמונות...</p>
+    </div>
+
+    <div id="hud-tl"></div>
+    <div id="hud-tr">
+      <div id="traffic-light">
+        <div class="tl-bulb" id="tl-r"></div>
+        <div class="tl-bulb" id="tl-y"></div>
+        <div class="tl-bulb" id="tl-g"></div>
+      </div>
+    </div>
+
+    <div id="progress-wrap">
+      <div class="prog-label">
+        <span>רחוב תל אביב, בת גלים</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+
+    <div id="modal-bg">
+      <div id="modal" class="type-start">
+        <div id="modal-icon">🚗</div>
+        <div id="modal-title">נהיגה חכמה</div>
+        <div id="modal-body">ברוך הבא! גרור את הגז ימינה כדי לנסוע. לחץ בלם לעצירה. שמור על חוקי התנועה!</div>
+        <button id="modal-btn" class="blue" onclick="startDrive()">🚦 התחל לנהוג</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="btn-brake"
+      ontouchstart="pressBrake(true)"  ontouchend="pressBrake(false)"
+      onmousedown="pressBrake(true)"   onmouseup="pressBrake(false)" onmouseleave="pressBrake(false)">
+      🛑<br>בלם
+    </button>
+    <div id="throttle-area">
+      <div id="throttle-label">GAS</div>
+      <div id="throttle-track">
+        <div id="throttle-fill"></div>
+        <div id="throttle-thumb">⚡</div>
+      </div>
+      <div id="throttle-pct">0%</div>
+    </div>
+    <div class="speedo">
+      <div class="speedo-val" id="speedo">0</div>
+      <div class="speedo-unit">קמ"ש</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── IMAGE BASE URL (GitHub Pages) ──
+const BASE_URL = 'https://e-yyy.github.io/driving-sim/';
+const TOTAL_FRAMES = 51;
+
+// ── PHYSICS ──
+const PHYSICS = {
+  mass: 1400,
+  engineForce: 5000,
+  brakingForce: 14000,
+  dragCoeff: 0.4,
+  rollingResist: 120,
+  maxSpeed: 50,
+};
+
+// ── SCENARIOS ──
+const SCENARIOS = [
+  { at: 5,  type: 'speed_zone', limit: 30, sign: '🔵 אזור 30 קמ"ש' },
+  { at: 12, type: 'red_light',              sign: '🚦 רמזור' },
+  { at: 22, type: 'pedestrian',             sign: '🚶 מעבר חצייה' },
+  { at: 33, type: 'stop_sign',              sign: '✋ תמרור עצור' },
+  { at: 44, type: 'yield',                  sign: '⚠️ תן זכות קדימה' },
+];
+
+// ── STATE ──
+const S = {
+  started: false,
+  mode: 'practice',
+  speed: 0,
+  throttle: 0,
+  braking: false,
+  maxSpeed: PHYSICS.maxSpeed,
+  frameIdx: 0,
+  distanceMoved: 0,
+  mistakes: 0,
+  score: 100,
+  paused: false,
+  triggered: new Set(),
+  modalCb: null,
+  frontActive: true,
+  transitioning: false,
+  lastShownFrame: -1,
+  images: [],
+};
+
+// ── PRELOAD ALL IMAGES ──
+async function preloadImages() {
+  const overlay = document.getElementById('loading-overlay');
+  const loadingText = document.getElementById('loading-text');
+  overlay.style.display = 'flex';
+
+  let loaded = 0;
+  const promises = [];
+
+  for (let i = 0; i < TOTAL_FRAMES; i++) {
+    const img = new Image();
+    const filename = `frame_${String(i).padStart(3,'0')}.jpg`;
+    img.src = BASE_URL + filename;
+
+    const p = new Promise((resolve) => {
+      img.onload  = () => { loaded++; loadingText.textContent = `טוען תמונות... ${loaded}/${TOTAL_FRAMES}`; resolve(img); };
+      img.onerror = () => { loaded++; loadingText.textContent = `טוען תמונות... ${loaded}/${TOTAL_FRAMES}`; resolve(null); };
+    });
+
+    S.images.push(img);
+    promises.push(p);
+  }
+
+  await Promise.all(promises);
+
+  // Set first frame
+  document.getElementById('img-front').src = S.images[0]?.src || '';
+  document.getElementById('img-back').src  = S.images[1]?.src || '';
+
+  overlay.style.display = 'none';
+  showModal('start');
+}
+
+// ── SHOW FRAME WITH CROSSFADE ──
+function showFrame(idx) {
+  if (idx === S.lastShownFrame || S.transitioning) return;
+  if (idx >= TOTAL_FRAMES || !S.images[idx]) return;
+
+  S.transitioning = true;
+  S.lastShownFrame = idx;
+
+  const frontEl = document.getElementById('img-front');
+  const backEl  = document.getElementById('img-back');
+
+  // Speed-based fade duration
+  const speedKmh = S.speed * 3.6;
+  const fadeDuration = Math.max(60, 300 - speedKmh * 4);
+
+  if (S.frontActive) {
+    // Back gets new image, then we fade front out
+    backEl.src = S.images[idx].src;
+    frontEl.style.transition = `opacity ${fadeDuration}ms ease`;
+    backEl.style.transition  = 'none';
+    backEl.style.opacity = '1';
+    requestAnimationFrame(() => {
+      frontEl.style.opacity = '0';
+    });
+  } else {
+    // Front gets new image, then we fade back out
+    frontEl.src = S.images[idx].src;
+    backEl.style.transition  = `opacity ${fadeDuration}ms ease`;
+    frontEl.style.transition = 'none';
+    frontEl.style.opacity = '1';
+    requestAnimationFrame(() => {
+      backEl.style.opacity = '0';
+    });
+  }
+
+  S.frontActive = !S.frontActive;
+
+  setTimeout(() => {
+    S.transitioning = false;
+    // Preload next frame
+    if (idx + 1 < TOTAL_FRAMES && S.images[idx+1]) {
+      const preload = document.getElementById(S.frontActive ? 'img-back' : 'img-front');
+      preload.src = S.images[idx+1].src;
+    }
+  }, fadeDuration + 30);
+}
+
+// ── THROTTLE SLIDER ──
+const track = document.getElementById('throttle-track');
+let dragging = false;
+
+function getThrottle(clientX) {
+  const rect = track.getBoundingClientRect();
+  return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+}
+function updateThrottleUI(val) {
+  const pct = Math.round(val * 100);
+  document.getElementById('throttle-fill').style.width = pct + '%';
+  document.getElementById('throttle-thumb').style.left = Math.max(4, pct - 2) + '%';
+  document.getElementById('throttle-pct').textContent = pct + '%';
+}
+
+track.addEventListener('mousedown',  e => { dragging=true; S.throttle=getThrottle(e.clientX); updateThrottleUI(S.throttle); });
+document.addEventListener('mousemove', e => { if(dragging){ S.throttle=getThrottle(e.clientX); updateThrottleUI(S.throttle); }});
+document.addEventListener('mouseup',   () => { dragging=false; });
+track.addEventListener('touchstart', e => { e.preventDefault(); dragging=true; S.throttle=getThrottle(e.touches[0].clientX); updateThrottleUI(S.throttle); },{passive:false});
+document.addEventListener('touchmove', e => { if(dragging){ e.preventDefault(); S.throttle=getThrottle(e.touches[0].clientX); updateThrottleUI(S.throttle); }},{passive:false});
+document.addEventListener('touchend',  () => { dragging=false; });
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowUp'||e.key===' '){ e.preventDefault(); S.throttle=Math.min(1,S.throttle+0.1); updateThrottleUI(S.throttle); }
+  if(e.key==='ArrowDown'){ e.preventDefault(); pressBrake(true); }
+});
+document.addEventListener('keyup', e => { if(e.key==='ArrowDown') pressBrake(false); });
+
+// ── PHYSICS ──
+function updatePhysics(dt) {
+  const maxMs = S.maxSpeed / 3.6;
+  let force = 0;
+  if (S.braking) {
+    force = -PHYSICS.brakingForce;
+  } else {
+    const throttleF = S.throttle * PHYSICS.engineForce * Math.max(0, 1 - S.speed/maxMs);
+    const drag      = PHYSICS.dragCoeff * S.speed * S.speed;
+    const rolling   = S.speed > 0.05 ? PHYSICS.rollingResist : 0;
+    force = throttleF - drag - rolling;
+  }
+  S.speed = Math.max(0, Math.min(maxMs, S.speed + (force/PHYSICS.mass)*dt));
+}
+
+// ── GAME LOOP ──
+let lastTime = null;
+const METERS_PER_FRAME = 10; // each frame represents ~10 meters
+
+function loop(ts) {
+  if (!S.started) { requestAnimationFrame(loop); return; }
+  const dt = lastTime ? Math.min((ts-lastTime)/1000, 0.08) : 0.016;
+  lastTime = ts;
+
+  if (!S.paused) {
+    updatePhysics(dt);
+    S.distanceMoved += S.speed * dt;
+
+    const newFrame = Math.min(Math.floor(S.distanceMoved / METERS_PER_FRAME), TOTAL_FRAMES - 1);
+
+    if (newFrame !== S.frameIdx) {
+      for (let i = S.frameIdx+1; i <= newFrame; i++) checkScenarios(i);
+      S.frameIdx = newFrame;
+    }
+
+    showFrame(S.frameIdx);
+
+    if (S.frameIdx >= TOTAL_FRAMES - 1 && S.speed < 0.3) {
+      S.paused = true;
+      showModal('ok','🎉','סיימת את הרחוב!',`כל הכבוד! סיימת את רחוב תל אביב.\nניקוד: ${S.score} | טעויות: ${S.mistakes}`,'green','שחק שוב',resetDrive);
+    }
+  }
+
+  updateHUD();
+  requestAnimationFrame(loop);
+}
+
+// ── SCENARIOS ──
+function checkScenarios(idx) {
+  for (const sc of SCENARIOS) {
+    if (!S.triggered.has(sc.at) && idx >= sc.at && idx <= sc.at+2) {
+      S.triggered.add(sc.at);
+      triggerScenario(sc);
+      return;
+    }
+  }
+}
+
+function triggerScenario(sc) {
+  showSign(sc.sign);
+  if (sc.type === 'red_light') {
+    setTL('red'); showTL(true); S.paused = true;
+    setTimeout(() => {
+      if (S.speed*3.6 > 5) mistake('עברת ברמזור אדום! 🚨','חובה לעצור ברמזור אדום לפי חוק התנועה.');
+      else showModal('ok','✅','עצרת נכון!','עצרת ברמזור אדום. כך צריך לנהוג!','green','המשך',()=>{ setTL('green'); setTimeout(()=>showTL(false),3000); S.paused=false; });
+    }, 600);
+  } else if (sc.type === 'stop_sign') {
+    S.paused = true;
+    setTimeout(() => {
+      if (S.speed*3.6 > 3) mistake('לא עצרת בתמרור עצור!','תמרור עצור מחייב עצירה מלאה.');
+      else showModal('ok','✅','מצוין!','עצרת כנדרש. אפשר להמשיך.','green','המשך',()=>{ S.paused=false; });
+    }, 500);
+  } else if (sc.type === 'pedestrian') {
+    S.paused = true;
+    showModal('warn','🚶','מעבר חצייה', S.mode==='practice'?'האט ובדוק שאין הולכי רגל!':'בדוק ימין ושמאל.','blue','בדקתי — ממשיך',()=>{ S.paused=false; });
+  } else if (sc.type === 'speed_zone') {
+    S.maxSpeed = sc.limit;
+    if (S.speed*3.6 > sc.limit+5) mistake(`מהירות גבוהה באזור ${sc.limit}!`,`מגבלת המהירות כאן ${sc.limit} קמ"ש.`);
+    else if (S.mode==='practice') { S.paused=true; showModal('warn','🔵',`אזור ${sc.limit} קמ"ש`,`שמור על מקסימום ${sc.limit} קמ"ש.`,'blue','הבנתי',()=>{ S.paused=false; }); }
+  } else if (sc.type === 'yield') {
+    S.paused = true;
+    showModal('warn','⚠️','תן זכות קדימה','ויתר על הדרך לרכבים מהצד.','blue','ויתרתי — ממשיך',()=>{ S.paused=false; });
+  }
+}
+
+function mistake(title, body) {
+  S.mistakes++; S.score=Math.max(0,S.score-(S.mode==='test'?25:15)); S.paused=true;
+  const suffix = S.mode==='test'?`\nנותרו ${3-S.mistakes} טעויות.`:'\nבתרגול זה בסדר!';
+  if (S.mistakes>=3&&S.mode==='test') showModal('error','🚫','נכשלת בטסט!','ביצעת 3 טעויות. נסה שוב!','red','נסה שוב',resetDrive);
+  else showModal('error','❌',title,body+suffix,'red','הבנתי — ממשיך',()=>{ S.paused=false; });
+}
+
+// ── HUD ──
+function updateHUD() {
+  const spd = Math.round(S.speed*3.6);
+  document.getElementById('s-speed').textContent   = spd;
+  document.getElementById('speedo').textContent     = spd;
+  document.getElementById('s-mistakes').textContent = S.mistakes;
+  document.getElementById('s-score').textContent    = S.score;
+  const sv = document.getElementById('speedo');
+  sv.className = 'speedo-val'+(spd>S.maxSpeed?' danger':spd>S.maxSpeed*0.85?' warn':'');
+  const pct = Math.round((S.frameIdx/(TOTAL_FRAMES-1))*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent  = pct+'%';
+}
+
+function showSign(text) {
+  const d = document.createElement('div'); d.className='sign-badge'; d.textContent=text;
+  document.getElementById('hud-tl').appendChild(d); setTimeout(()=>d.remove(),4000);
+}
+function showTL(show) { document.getElementById('traffic-light').style.display=show?'flex':'none'; }
+function setTL(state) {
+  document.getElementById('tl-r').className='tl-bulb'+(state==='red'   ?' r-on':'');
+  document.getElementById('tl-y').className='tl-bulb'+(state==='yellow'?' y-on':'');
+  document.getElementById('tl-g').className='tl-bulb'+(state==='green' ?' g-on':'');
+}
+
+// ── MODAL ──
+function showModal(type, icon, title, body, btnClass, btnText, cb) {
+  const bg = document.getElementById('modal-bg');
+  if (type !== 'start') {
+    document.getElementById('modal-icon').textContent  = icon||'';
+    document.getElementById('modal-title').textContent = title||'';
+    document.getElementById('modal-body').textContent  = body||'';
+    const btn = document.getElementById('modal-btn');
+    btn.textContent=btnText||'המשך'; btn.className=btnClass||'blue'; btn.onclick=dismissModal;
+    document.getElementById('modal').className='type-'+(type==='error'?'error':type==='warn'?'warn':type==='ok'?'ok':'start');
+  }
+  S.modalCb=cb||null; bg.style.display='flex';
+}
+function dismissModal() {
+  document.getElementById('modal-bg').style.display='none';
+  const cb=S.modalCb; S.modalCb=null; if(cb) cb();
+}
+
+// ── CONTROLS ──
+function pressBrake(on) {
+  S.braking=on; document.getElementById('btn-brake').classList.toggle('on',on);
+  if(on){ S.throttle=0; updateThrottleUI(0); }
+}
+function setMode(m) {
+  S.mode=m;
+  document.getElementById('pill-practice').classList.toggle('on',m==='practice');
+  document.getElementById('pill-test').classList.toggle('on',m==='test');
+}
+
+// ── START / RESET ──
+function startDrive() {
+  document.getElementById('modal-bg').style.display='none';
+  S.started=true; S.paused=false; lastTime=null;
+  requestAnimationFrame(loop);
+}
+
+function resetDrive() {
+  S.started=false; S.speed=0; S.throttle=0; S.braking=false;
+  S.maxSpeed=PHYSICS.maxSpeed; S.frameIdx=0; S.distanceMoved=0;
+  S.mistakes=0; S.score=100; S.paused=false;
+  S.triggered=new Set(); S.lastShownFrame=-1; S.frontActive=true; S.transitioning=false;
+  lastTime=null;
+  updateThrottleUI(0); showTL(false); setTL('green');
+  document.getElementById('hud-tl').innerHTML='';
+  pressBrake(false); updateHUD();
+  if(S.images[0]) { document.getElementById('img-front').src=S.images[0].src; document.getElementById('img-front').style.opacity='1'; }
+  showModal('start');
+}
+
+// ── INIT ──
+preloadImages();
+</script>
+</body>
+</html>
